@@ -1,0 +1,7 @@
+{
+  "branch": "aosp-android-latest-release",
+  "target": "aosp_cf_x86_64_only_phone-userdebug",
+  "build": "15885347",
+  "sha256": "6a6f1fdb967d055678e8e4892dc6931b63d44a87f8c77d03226c4672c81a3329",
+  "tag": "android-17.0.0_r1"
+}

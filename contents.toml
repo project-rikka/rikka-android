@@ -1,0 +1,74 @@
+# What of Android a program needs to run without the rest of Android. Later patterns win, and a pattern that finds
+# nothing stops the build.
+
+[system]
+keep = [
+    "build.prop",
+    "bin/app_process*",
+    "bin/linker64",
+    "bin/sh",
+    "bin/toybox",
+    "bin/toolbox",
+    "etc/*",
+    "fonts/*",
+    "framework/*",
+    "lib64/*",
+    "usr/*",
+    "app/CertInstaller/*",
+    "app/HTMLViewer/*",
+    "app/KeyChain/*",
+    "priv-app/ContactsProvider/*",
+    "priv-app/CalendarProvider/*",
+    "priv-app/DocumentsUI/*",
+    "priv-app/DownloadProvider/*",
+    "priv-app/ExternalStorageProvider/*",
+    "priv-app/PackageInstaller/*",
+    "priv-app/SettingsProvider/*",
+    "priv-app/UserDictionaryProvider/*",
+]
+drop = [
+    "*.fsv_meta",
+    "etc/init/*",
+    "etc/selinux/*",
+    "etc/security/fsverity/*",
+    "etc/vintf/*",
+    "framework/oat/x86_64/services.*",
+    "framework/services.jar*",
+]
+
+[system_ext]
+keep = ["etc/build.prop", "etc/permissions/*", "etc/sysconfig/*", "etc/public.libraries*", "framework/*", "lib64/*"]
+drop = ["*.fsv_meta"]
+
+[product]
+keep = ["app/webview/*", "etc/*", "lib64/*", "media/*", "overlay/*"]
+drop = ["*.fsv_meta"]
+
+[apex]
+# Everything of these packages.
+whole = [
+    "com.android.art",
+    "com.android.conscrypt",
+    "com.android.i18n",
+    "com.android.media",
+    "com.android.media.swcodec",
+    "com.android.mediaprovider",
+    "com.android.runtime",
+    "com.android.sdkext",
+    "com.android.tzdata",
+]
+# Without these: the boot image is made for all of their classes, but nothing of what they start is needed.
+left_out = [
+    "com.android.adbd",
+    "com.android.apex.cts.shim",
+    "com.android.cellbroadcast",
+    "com.android.compos",
+    "com.android.hardware.*",
+    "com.android.resolv",
+    "com.android.rkpd",
+    "com.android.virt",
+    "com.android.vndk.*",
+]
+# Of all others.
+keep = ["apex_manifest.pb", "etc/*", "javalib/*", "lib64/*"]
+drop = ["lost+found/*", "*.fsv_meta", "javalib/service-*"]

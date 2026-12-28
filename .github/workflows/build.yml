@@ -1,0 +1,32 @@
+name: build
+
+# Packs the pinned build of Android, and releases it on main.
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+      - name: Pack
+        run: nix develop --command python3 tools/pack.py "$RUNNER_TEMP/work" "$RUNNER_TEMP/rikka-android.tar.zst"
+      - name: Release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(jq --raw-output .build upstream.json)-$GITHUB_RUN_NUMBER"
+          gh release create "$tag" "$RUNNER_TEMP/rikka-android.tar.zst" --target "$GITHUB_SHA" \
+            --title "$tag" --notes "sha256 $(sha256sum "$RUNNER_TEMP/rikka-android.tar.zst" | cut --delimiter=' ' --fields=1)"
