@@ -9,6 +9,7 @@ keep = [
     "bin/app_process*",
     "bin/audioserver",
     "bin/linker64",
+    "bin/mediacodeclist_generator",
     "bin/mediaextractor",
     "bin/mediaserver",
     "bin/sh",
