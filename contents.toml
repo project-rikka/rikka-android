@@ -42,7 +42,7 @@ drop = ["*.fsv_meta"]
 
 [product]
 keep = ["app/webview/*", "etc/*", "lib64/*", "media/*", "overlay/*"]
-drop = ["*.fsv_meta"]
+drop = []
 
 [apex]
 # Everything of these packages.
