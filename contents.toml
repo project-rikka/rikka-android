@@ -69,3 +69,19 @@ left_out = [
 # Of all others.
 keep = ["apex_manifest.pb", "etc/*", "javalib/*", "lib64/*"]
 drop = ["lost+found/*", "*.fsv_meta", "javalib/service-*"]
+
+[arm64]
+# What programs for ARM64 share a process with. All other libraries they use are those of the machine.
+folder = "system/lib64/arm64"
+package = "com.android.runtime"
+files = [
+    "bin/linker64",
+    "lib64/bionic/libc.so",
+    "lib64/bionic/libdl.so",
+    "lib64/bionic/libdl_android.so",
+    "lib64/bionic/libm.so",
+    "libc++.so",
+    "liblog.so",
+    "libstdc++.so",
+    "libz.so",
+]

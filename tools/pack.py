@@ -52,14 +52,14 @@ def unpack_image(image, folder):
         raise SystemExit(f"{image} has an unknown file system")
 
 
-def unpack_partitions(archive, work):
+def unpack_partitions(archive, work, partitions=PARTITIONS):
     with zipfile.ZipFile(archive) as images:
         images.extract("super.img", work)
     run("simg2img", work / "super.img", work / "super.raw")
     (work / "super.img").unlink()
     parts = work / "parts"
     parts.mkdir()
-    for name in PARTITIONS:
+    for name in partitions:
         run("lpunpack", "-p", f"{name}_a", work / "super.raw", parts)
         unpack_image(parts / f"{name}_a.img", work / name)
     (work / "super.raw").unlink()
@@ -92,12 +92,12 @@ def read_manifest(file):
     return fields[1], fields[2]
 
 
-def unpack_packages(work):
-    """Unpacks all packages, and returns the partition each came from by its name."""
+def unpack_packages(work, wanted="*"):
+    """Unpacks packages, and returns the partition each came from by its name."""
     partitions = {}
     for partition in PARTITIONS:
         folder = work / partition / ("system/apex" if partition == "system" else "apex")
-        for file in sorted(folder.iterdir()) if folder.is_dir() else []:
+        for file in sorted(folder.glob(wanted)) if folder.is_dir() else []:
             if file.suffix == ".capex":
                 with zipfile.ZipFile(file) as outer:
                     file = Path(outer.extract("original_apex", work))
@@ -180,6 +180,22 @@ def select_all(work, tree):
     check("apex", rules["left_out"] + rules["whole"], found)
 
 
+def add_foreign(work, tree, pin):
+    """Adds the libraries programs for ARM64 are run with, which come from the same build."""
+    rules = tomllib.loads((HERE / "contents.toml").read_text())["arm64"]
+    work.mkdir()
+    download(pin, work / "images.zip")
+    unpack_partitions(work / "images.zip", work, ["system"])
+    (work / "images.zip").unlink()
+    unpack_packages(work, rules["package"] + ".*")
+    target = tree / rules["folder"]
+    target.mkdir(parents=True)
+    places = (work / "system/system/lib64", work / "apex" / rules["package"])
+    for name in rules["files"]:
+        [file] = [place / name for place in places if (place / name).is_file() and not (place / name).is_symlink()]
+        shutil.copyfile(file, target / Path(name).name)
+
+
 def report(tree):
     sizes = {}
     for path in tree.rglob("*"):
@@ -219,6 +235,7 @@ def main():
     unpack_partitions(work / "images.zip", work)
     partitions = unpack_packages(work)
     select_all(work, tree)
+    add_foreign(work / "arm64", tree, {"build": pin["build"], **pin["arm64"]})
     list_packages(tree, partitions)
     shutil.copyfile(HERE / "upstream.json", tree / "upstream.json")
     shutil.copyfile(options.companion, tree / COMPANION)
