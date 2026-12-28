@@ -17,6 +17,7 @@
         <data android:mimeType="image/*" />
       </intent-filter>
     </activity>
+    <activity android:name=".MediaActivity" android:label="Rikka Media" />
     <service android:name=".ProbeService" android:process=":other" android:exported="false" />
     <provider android:name=".ProbeProvider" android:authorities="sh.rikka.probe.data" android:exported="true" />
   </application>

@@ -22,6 +22,8 @@ jobs:
       - uses: cachix/install-nix-action@v31
       - name: Pack
         run: nix develop --command python3 tools/pack.py "$RUNNER_TEMP/work" "$RUNNER_TEMP/rikka-android.tar.zst"
+      - name: Get what makes films
+        run: sudo apt-get update && sudo apt-get install --yes ffmpeg
       - name: Build the probe
         run: bash probe/build.sh "$RUNNER_TEMP/probe.apk"
       - name: Release

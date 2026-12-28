@@ -40,6 +40,10 @@ public final class ProbeActivity extends Activity {
         column.addView(text);
         column.addView(button);
         column.addView(field, new LinearLayout.LayoutParams(600, LinearLayout.LayoutParams.WRAP_CONTENT));
+        Button media = new Button(this);
+        media.setText("Sound and film");
+        media.setOnClickListener(view -> startActivity(new Intent(this, MediaActivity.class)));
+        column.addView(media);
         column.addView(new ProgressBar(this));
         column.addView(new TriangleView(this), new LinearLayout.LayoutParams(400, 400));
         setContentView(column);
