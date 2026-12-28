@@ -18,6 +18,8 @@
       </intent-filter>
     </activity>
     <activity android:name=".MediaActivity" android:label="Rikka Media" />
+    <activity android:name=".TexturesActivity" android:label="Rikka Textures" />
+    <activity android:name=".InputActivity" android:label="Rikka Input" />
     <service android:name=".ProbeService" android:process=":other" android:exported="false" />
     <provider android:name=".ProbeProvider" android:authorities="sh.rikka.probe.data" android:exported="true" />
   </application>

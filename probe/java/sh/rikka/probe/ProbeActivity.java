@@ -18,6 +18,13 @@ import android.widget.TextView;
 public final class ProbeActivity extends Activity {
     private int presses;
 
+    private Button opener(String label, Class<?> activity) {
+        Button button = new Button(this);
+        button.setText(label);
+        button.setOnClickListener(view -> startActivity(new Intent(this, activity)));
+        return button;
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -44,6 +51,8 @@ public final class ProbeActivity extends Activity {
         media.setText("Sound and film");
         media.setOnClickListener(view -> startActivity(new Intent(this, MediaActivity.class)));
         column.addView(media);
+        column.addView(opener("Textures", TexturesActivity.class));
+        column.addView(opener("Controllers", InputActivity.class));
         column.addView(new ProgressBar(this));
         column.addView(new TriangleView(this), new LinearLayout.LayoutParams(400, 400));
         setContentView(column);
