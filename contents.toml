@@ -37,7 +37,7 @@ drop = [
 ]
 
 [system_ext]
-keep = ["etc/build.prop", "etc/permissions/*", "etc/sysconfig/*", "etc/public.libraries*", "framework/*", "lib64/*"]
+keep = ["etc/build.prop", "etc/permissions/*", "etc/sysconfig/*", "framework/*"]
 drop = ["*.fsv_meta"]
 
 [product]
