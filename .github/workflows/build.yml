@@ -20,8 +20,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v31
+      - name: Build the companion
+        run: bash companion/build.sh "$RUNNER_TEMP/rikka.jar"
       - name: Pack
-        run: nix develop --command python3 tools/pack.py "$RUNNER_TEMP/work" "$RUNNER_TEMP/rikka-android.tar.zst"
+        run: >-
+          nix develop --command python3 tools/pack.py "$RUNNER_TEMP/work" "$RUNNER_TEMP/rikka-android.tar.zst"
+          "$RUNNER_TEMP/rikka.jar" "$RUNNER_TEMP/release.json" "$(jq --raw-output .build upstream.json)-$GITHUB_RUN_NUMBER"
       - name: Get what makes films
         run: sudo apt-get update && sudo apt-get install --yes ffmpeg
       - name: Build the probe
@@ -31,6 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="$(jq --raw-output .build upstream.json)-$GITHUB_RUN_NUMBER"
-          gh release create "$tag" "$RUNNER_TEMP/rikka-android.tar.zst" "$RUNNER_TEMP/probe.apk" --target "$GITHUB_SHA" \
-            --title "$tag" --notes "sha256 $(sha256sum "$RUNNER_TEMP/rikka-android.tar.zst" | cut --delimiter=' ' --fields=1)"
+          tag="$(jq --raw-output .release "$RUNNER_TEMP/release.json")"
+          cd "$RUNNER_TEMP"
+          gh release create "$tag" rikka-android.tar.zst release.json probe.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$tag" --notes ""

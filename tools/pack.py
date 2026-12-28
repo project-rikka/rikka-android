@@ -17,6 +17,8 @@ from xml.etree import ElementTree
 HERE = Path(__file__).resolve().parent.parent
 BUILDS = "https://ci.android.com/builds/submitted/{build}/{target}/latest/raw/{file}"
 PARTITIONS = ("system", "system_ext", "product")
+RELEASES = "https://github.com/project-rikka/rikka-android/releases/download/{release}/{file}"
+COMPANION = "system/framework/rikka.jar"
 CHUNK = 1 << 20
 
 
@@ -187,12 +189,28 @@ def report(tree):
     for part, size in sorted(sizes.items(), key=lambda item: -item[1]):
         print(f"{size / 1e6:8.1f} MB  {part}")
     print(f"{sum(sizes.values()) / 1e6:8.1f} MB  in all")
+    return sum(sizes.values())
+
+
+def describe(archive, release, unpacked):
+    with archive.open("rb") as file:
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
+    return {
+        "release": release,
+        "url": RELEASES.format(release=release, file=archive.name),
+        "sha256": digest,
+        "bytes": archive.stat().st_size,
+        "unpacked_bytes": unpacked,
+    }
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path, help="an empty folder with 10 GB of room")
     parser.add_argument("archive", type=Path, help="where to write rikka-android.tar.zst")
+    parser.add_argument("companion", type=Path, help="the jar with Rikka's own programs")
+    parser.add_argument("description", type=Path, help="where to write what Rikka has to know of the archive")
+    parser.add_argument("release", help="the name of the release")
     options = parser.parse_args()
     work, tree = options.work.resolve(), options.work.resolve() / "tree"
     work.mkdir(parents=True, exist_ok=True)
@@ -203,12 +221,15 @@ def main():
     select_all(work, tree)
     list_packages(tree, partitions)
     shutil.copyfile(HERE / "upstream.json", tree / "upstream.json")
-    report(tree)
+    shutil.copyfile(options.companion, tree / COMPANION)
+    unpacked = report(tree)
     run(
         "tar", "--create", "--zstd", "--file", options.archive, "--directory", tree, "--sort=name",
         "--owner=0", "--group=0", "--numeric-owner", "--mtime=@0", ".",
         env={**os.environ, "ZSTD_CLEVEL": "19", "ZSTD_NBTHREADS": "0"},
     )
+    description = describe(options.archive, options.release, unpacked)
+    options.description.write_text(json.dumps(description, indent=2) + "\n")
 
 
 if __name__ == "__main__":
