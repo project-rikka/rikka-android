@@ -82,6 +82,7 @@ files = [
     "lib64/bionic/libm.so",
     "libc++.so",
     "liblog.so",
+    "libnetd_client.so",
     "libstdc++.so",
     "libz.so",
 ]
