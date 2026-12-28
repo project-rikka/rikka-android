@@ -57,16 +57,13 @@ whole = [
     "com.android.sdkext",
     "com.android.tzdata",
 ]
-# Without these: the boot image is made for all of their classes, but nothing of what they start is needed.
+# Without these, which have no classes: the boot image is made for the classes of all others.
 left_out = [
     "com.android.adbd",
     "com.android.apex.cts.shim",
     "com.android.cellbroadcast",
-    "com.android.compos",
     "com.android.hardware.*",
     "com.android.resolv",
-    "com.android.rkpd",
-    "com.android.virt",
     "com.android.vndk.*",
 ]
 # Of all others.
