@@ -53,6 +53,7 @@ public final class ProbeActivity extends Activity {
         column.addView(media);
         column.addView(opener("Textures", TexturesActivity.class));
         column.addView(opener("Controllers", InputActivity.class));
+        column.addView(opener("Errands", ErrandsActivity.class));
         column.addView(new ProgressBar(this));
         column.addView(new TriangleView(this), new LinearLayout.LayoutParams(400, 400));
         setContentView(column);

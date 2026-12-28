@@ -1,0 +1,2 @@
+<sync-adapter xmlns:android="http://schemas.android.com/apk/res/android" android:accountType="sh.rikka.probe.account"
+    android:contentAuthority="sh.rikka.probe.data" android:supportsUploading="false" />

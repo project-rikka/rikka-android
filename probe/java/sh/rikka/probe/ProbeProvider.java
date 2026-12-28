@@ -5,6 +5,9 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+import java.io.File;
+import java.io.FileNotFoundException;
 
 public final class ProbeProvider extends ContentProvider {
     @Override
@@ -23,6 +26,11 @@ public final class ProbeProvider extends ContentProvider {
     @Override
     public String getType(Uri uri) {
         return "text/plain";
+    }
+
+    @Override
+    public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
+        return ParcelFileDescriptor.open(new File(getContext().getPackageCodePath()), ParcelFileDescriptor.MODE_READ_ONLY);
     }
 
     @Override
