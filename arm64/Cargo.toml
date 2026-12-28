@@ -1,0 +1,11 @@
+[package]
+name = "arm64-samples"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = 2

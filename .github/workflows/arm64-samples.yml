@@ -1,0 +1,19 @@
+name: arm64 samples
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [arm64/**, .github/workflows/arm64-samples.yml]
+
+jobs:
+  record:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo run --release
+        working-directory: arm64
+      - uses: actions/upload-artifact@v5
+        with:
+          name: samples
+          path: arm64/samples.bin
