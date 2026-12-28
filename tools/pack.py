@@ -12,6 +12,7 @@ import urllib.request
 import zipfile
 from fnmatch import fnmatchcase
 from pathlib import Path
+from xml.etree import ElementTree
 
 HERE = Path(__file__).resolve().parent.parent
 BUILDS = "https://ci.android.com/builds/submitted/{build}/{target}/latest/raw/{file}"
@@ -63,27 +64,71 @@ def unpack_partitions(archive, work):
     shutil.rmtree(parts)
 
 
-def apex_name(package):
-    """The name in a manifest, a protocol buffer whose first field it is."""
-    with package.open("apex_manifest.pb") as manifest:
-        data = manifest.read()
-    if data[0] != 0x0A or data[1] >= 0x80:
-        raise SystemExit("package has an unknown manifest")
-    return data[2 : 2 + data[1]].decode()
+def varint(data, at):
+    value = shift = 0
+    while True:
+        byte = data[at]
+        value |= (byte & 0x7F) << shift
+        at, shift = at + 1, shift + 7
+        if byte < 0x80:
+            return value, at
+
+
+def read_manifest(file):
+    """The name and version of a package, the first two fields of a protocol buffer."""
+    data, at, fields = file.read_bytes(), 0, {}
+    while at < len(data) and len(fields) < 2:
+        key, at = varint(data, at)
+        value, at = varint(data, at)
+        if key & 7 == 2:
+            value, at = data[at : at + value].decode(), at + value
+        elif key & 7 != 0:
+            break
+        fields[key >> 3] = value
+    if set(fields) != {1, 2}:
+        raise SystemExit(f"{file} is an unknown manifest")
+    return fields[1], fields[2]
 
 
 def unpack_packages(work):
-    folders = (work / "system/system/apex", work / "system_ext/apex", work / "product/apex")
-    for file in sorted(file for folder in folders if folder.is_dir() for file in folder.iterdir()):
-        if file.suffix == ".capex":
-            with zipfile.ZipFile(file) as outer:
-                file = Path(outer.extract("original_apex", work))
-        elif file.suffix != ".apex":
-            continue
-        with zipfile.ZipFile(file) as package:
-            image = Path(package.extract("apex_payload.img", work))
-            unpack_image(image, work / "apex" / apex_name(package))
-        image.unlink()
+    """Unpacks all packages, and returns the partition each came from by its name."""
+    partitions = {}
+    for partition in PARTITIONS:
+        folder = work / partition / ("system/apex" if partition == "system" else "apex")
+        for file in sorted(folder.iterdir()) if folder.is_dir() else []:
+            if file.suffix == ".capex":
+                with zipfile.ZipFile(file) as outer:
+                    file = Path(outer.extract("original_apex", work))
+            elif file.suffix != ".apex":
+                continue
+            with zipfile.ZipFile(file) as package:
+                image = Path(package.extract("apex_payload.img", work))
+                name, _ = read_manifest(Path(package.extract("apex_manifest.pb", work)))
+            unpack_image(image, work / "apex" / name)
+            image.unlink()
+            partitions[name] = partition
+    return partitions
+
+
+def list_packages(tree, partitions):
+    """Writes what apexd tells the rest of Android about the packages it has mounted."""
+    listed = ElementTree.Element("apex-info-list")
+    for folder in sorted((tree / "apex").iterdir()):
+        name, version = read_manifest(folder / "apex_manifest.pb")
+        path = f"/{partitions[name]}/apex/{name}.apex"
+        ElementTree.SubElement(listed, "apex-info", {
+            "moduleName": name,
+            "modulePath": path,
+            "preinstalledModulePath": path,
+            "versionCode": str(version),
+            "versionName": "",
+            "isFactory": "true",
+            "isActive": "true",
+            "lastUpdateMillis": "0",
+            "provideSharedApexLibs": "false",
+            "partition": partitions[name].upper(),
+        })
+    ElementTree.ElementTree(listed).write(tree / "apex/apex-info-list.xml", "utf-8", xml_declaration=True)
 
 
 def matches(name, patterns, found):
@@ -152,8 +197,9 @@ def main():
     pin = json.loads((HERE / "upstream.json").read_text())
     download(pin, work / "images.zip")
     unpack_partitions(work / "images.zip", work)
-    unpack_packages(work)
+    partitions = unpack_packages(work)
     select_all(work, tree)
+    list_packages(tree, partitions)
     shutil.copyfile(HERE / "upstream.json", tree / "upstream.json")
     report(tree)
     run(
