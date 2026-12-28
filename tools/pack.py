@@ -191,6 +191,8 @@ def add_foreign(work, tree, pin):
     target = tree / rules["folder"]
     target.mkdir(parents=True)
     places = (work / "system/system/lib64", work / "apex" / rules["package"])
+    # Rikka puts what the runtime loads for them over this one.
+    (tree / "system/lib64/librikka_bridge.so").touch()
     for name in rules["files"]:
         [file] = [place / name for place in places if (place / name).is_file() and not (place / name).is_symlink()]
         shutil.copyfile(file, target / Path(name).name)
