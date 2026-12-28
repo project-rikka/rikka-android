@@ -137,13 +137,15 @@ def matches(name, patterns, found):
     return bool(hits)
 
 
-def select(source, to, keep, drop, found):
+def select(source, to, rules, found):
+    keep, drop, linked = rules["keep"], rules["drop"], rules.get("linked", [])
     for folder, folders, files in os.walk(source):
         links = [name for name in folders if (Path(folder) / name).is_symlink()]
         for name in files + links:
             path = Path(folder) / name
             relative = path.relative_to(source)
-            if not matches(str(relative), keep, found) or matches(str(relative), drop, found):
+            is_linked = path.is_symlink() and path.readlink().name in linked
+            if not (is_linked or matches(str(relative), keep, found)) or matches(str(relative), drop, found):
                 continue
             target = to / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -165,14 +167,14 @@ def select_all(work, tree):
     for name in PARTITIONS:
         source = work / name / "system" if name == "system" else work / name
         rules, found = contents[name], set()
-        select(source, tree / name, rules["keep"], rules["drop"], found)
+        select(source, tree / name, rules, found)
         check(name, rules["keep"] + rules["drop"], found)
     rules, found = contents["apex"], set()
     for package in sorted((work / "apex").iterdir()):
         if matches(package.name, rules["left_out"], found):
             continue
         keep = ["*"] if matches(package.name, rules["whole"], found) else rules["keep"]
-        select(package, tree / "apex" / package.name, keep, rules["drop"], found)
+        select(package, tree / "apex" / package.name, {**rules, "keep": keep}, found)
     check("apex", rules["left_out"] + rules["whole"], found)
 
 

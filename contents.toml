@@ -2,10 +2,15 @@
 # nothing stops the build.
 
 [system]
+# The names of all small tools, which are one program each.
+linked = ["toybox", "toolbox"]
 keep = [
     "build.prop",
     "bin/app_process*",
+    "bin/audioserver",
     "bin/linker64",
+    "bin/mediaextractor",
+    "bin/mediaserver",
     "bin/sh",
     "bin/toybox",
     "bin/toolbox",
