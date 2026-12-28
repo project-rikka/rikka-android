@@ -20,16 +20,10 @@ keep = [
     "framework/*",
     "lib64/*",
     "usr/*",
-    "app/CertInstaller/*",
-    "app/HTMLViewer/*",
     "app/KeyChain/*",
     "priv-app/ContactsProvider/*",
     "priv-app/CalendarProvider/*",
-    "priv-app/DocumentsUI/*",
     "priv-app/DownloadProvider/*",
-    "priv-app/ExternalStorageProvider/*",
-    "priv-app/PackageInstaller/*",
-    "priv-app/SettingsProvider/*",
     "priv-app/UserDictionaryProvider/*",
 ]
 drop = [
