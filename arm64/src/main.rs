@@ -60,7 +60,10 @@ fn main() {
         let before = State::new(seed as u32, word, is_memory(word));
         let mut after = before.clone();
         match runner.run(word, &mut after) {
-            Outcome::Fault => continue,
+            Outcome::Fault => {
+                runner.restore();
+                continue;
+            }
             Outcome::Undefined if undefined >= MOST_UNDEFINED => continue,
             Outcome::Undefined => {
                 undefined += 1;
