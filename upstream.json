@@ -5,7 +5,7 @@
   "sha256": "6a6f1fdb967d055678e8e4892dc6931b63d44a87f8c77d03226c4672c81a3329",
   "arm64": {
     "target": "aosp_cf_arm64_only_phone-userdebug",
-    "sha256": "?"
+    "sha256": "7317b694b6b2db5624f5a50a3fd00b03c7e576f49d1b05fb61d353f26513aabf"
   },
   "tag": "android-17.0.0_r1"
 }
